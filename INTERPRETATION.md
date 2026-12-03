@@ -1,12 +1,14 @@
 # Findings and Interpretation
 
-**Course/NetID:** [fill in, e.g. "ACC 625, jsmith22"]
+**Course/NetID:** ACC 425, ejginivi
 
 This file is entirely yours — `bot.py` never reads or writes it. `FACTS.md`, the CSVs, and the charts are the computed half of this lab; this file is the judgment half. Replace every bracketed placeholder below with your actual answer. A few sentences per item is normally enough.
 
 ## Part 2 — Logins by day of week
 
-[Does the day-of-week pattern make sense? Does the chart make anything easier to see than the numbers alone?]
+Yes, the pattern makes sense for a company whose staff work a normal Monday–Friday week. Each weekday carries about 18–19.5% of all attempts (232k–252k), while Saturday drops to 4.64% and Sunday to 1.72%. Some weekend activity is expected (people catching up, on-call or support staff), so the small weekend numbers aren't a red flag on their own, but weekend logins are a smaller pool that would be worth checking later for unusual users or locations.
+
+The chart makes the weekday-versus-weekend split obvious at a glance — the two short bars stand out immediately, where in the table you have to read and compare seven numbers. It also shows that the five weekdays are roughly level, with no single weekday standing out. The exact counts are still easier to read from the table, so the two work best together.
 
 ## Part 3 — The failure-rate list
 
