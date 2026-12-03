@@ -12,19 +12,19 @@ The chart makes the weekday-versus-weekend split obvious at a glance — the two
 
 ## Part 3 — The failure-rate list
 
-[What did you notice at the very top of the username failure-rate ranking, and why is it suspicious?]
+The top of the list is `Admin`, with a 100% failure rate: 1,277 attempts, not one successful, and it isn't in the employee file at all. That is suspicious because it looks like someone guessing passwords for a generic administrator account from outside the company (the attempts come from 42 different countries). Second place, EJeanneau51 at 82% failures over 10,526 attempts, is also far above everyone else (the next user is 57%) and worth following up.
 
-**Post-termination logins:** [A sentence or two describing what you found.]
+**Post-termination logins:** 4,595 logins by 5 employees came at least one day after their EndDate. Four left between late September and late November 2022 and kept logging in for days to weeks afterward, but KMathwen54 (Kameko Mathwen) was terminated in September 2013 and made 3,255 attempts (2,289 successful) across the whole May–November 2022 period.
 
-**Inactive accounts (30+ days, not terminated):** [A sentence or two describing what you found.]
+**Inactive accounts (30+ days, not terminated):** Two employees with no EndDate haven't logged in for 30+ days as of December 1, 2022: AFilon70 (last login August 16, 107 days) and EJeanneau51 (last login October 17, 45 days).
 
-**Non-employee logins:** [A sentence or two describing what you found.]
+**Non-employee logins:** 1,277 attempts used a username not in the employee file, all of them `Admin`; none succeeded and all 1,277 failed. The failures come from 42 countries, led by China (220), Canada (168) and Germany (159).
 
 ## Part 4 — Who deleted the records
 
 Your candidate and one-sentence reasoning:
 
-[Your answer and reasoning.]
+KMathwen54 (Kameko Mathwen) — a former employee terminated in 2013 whose account was still logging in successfully throughout 2022, and who was active on 8 of the 13 days when log entries went missing, which gives both access the account shouldn't have and a motive to cover tracks.
 
 The agent's take:
 - Agent's answer: [paste it]
@@ -34,7 +34,7 @@ The agent's take:
 
 Your baseline/expectation and what the bot found:
 
-[What did you expect, and what did the bot compute?]
+Since the company is closed, I expected each holiday to have only a small fraction of a normal day's attempts. My baseline is the average for the same weekday (all other Mondays, or all other Thursdays for Thanksgiving). Memorial Day (164), Labor Day (169) and Thanksgiving (180) all came in at about 2% of baseline, as expected. Independence Day did not: 8,533 attempts, 105% of a normal Monday, with a 99% failure rate — 8,445 of them were from one user, EJeanneau51, and 8,444 came from North Korea. Without that user, July 4 had only 88 attempts, in line with the other holidays.
 
 The agent's take:
 - Agent's answer: [paste it]
@@ -44,7 +44,7 @@ The agent's take:
 
 Your threshold and what the bot flagged:
 
-[What threshold or rule did you use, and how many pairs did it flag?]
+I compared each user's consecutive U.S. logins (in time order) and flagged a pair if the two locations were more than 100 miles apart and the implied speed was over 100 mph, i.e. faster than anyone could drive, so it would take a flight, a VPN, or a second person on the account. The 100-mile floor avoids flagging small jumps from imprecise IP locations. This flagged 31 pairs, none of them on the same day, and every one belongs to MPiddlesden66, who repeatedly switches between Illinois and California (about 1,780 miles) within 8–17 hours, typically logging in just before 8 a.m. in both places.
 
 The agent's take:
 - Agent's answer: [paste it]
