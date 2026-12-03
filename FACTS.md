@@ -259,3 +259,26 @@ U.S. consecutive pairs checked: 1,281,988; pairs over 100 miles apart: 952.
 
 ![Distance vs time between consecutive logins](chart_travel_pairs.png)
 
+## Part 7 — Our own check: success after a long failure streak
+
+**What we checked:** for each user, in time order, how many failed attempts came in a row right before every successful login. A success after **10+ failures in a row** is flagged as a possible guessed password.
+
+**Normal:** of 1,035,745 successful logins, 98.91% came after 0–2 failures in a row. Median longest failure streak per user: 4; users whose longest streak is 10+: 9 (including Admin and EJeanneau51, whose long streaks are covered in Parts 3 and 5).
+
+**Flagged: 10 successes by 8 users** came right after 10+ failures. Saved to `failure_streaks.csv`.
+
+| UserName | SuccessLogEntry | SuccessTime | FailuresBefore | StreakStart | StreakMinutes | FailureIPs | SuccessIPSeenInStreak | SuccessLocation | FailureCountries |
+|---|---|---|---|---|---|---|---|---|---|
+| EJeanneau51 | 5,423,201 | 2022-07-04 08:24:40 | 8,444 | 2022-07-04 04:11:00 | 253.7 | 100 | No | Illinois, United States | North Korea |
+| ABragger43 | 5,741,903 | 2022-08-24 06:55:38 | 16 | 2022-08-23 07:47:48 | 1,387.8 | 2 | Yes | Illinois, United States | United States |
+| ABragger43 | 5,896,130 | 2022-09-20 07:03:48 | 15 | 2022-09-19 08:38:26 | 1,345.4 | 2 | Yes | Illinois, United States | United States |
+| ABragger43 | 5,360,602 | 2022-06-23 07:02:08 | 11 | 2022-06-23 06:58:22 | 3.8 | 1 | Yes | Illinois, United States | United States |
+| LMaylor89 | 5,846,112 | 2022-09-12 07:51:35 | 11 | 2022-09-08 11:14:23 | 5,557.2 | 1 | Yes | Illinois, United States | United States |
+| MVedeniktov67 | 5,960,659 | 2022-09-29 14:20:18 | 11 | 2022-09-29 14:15:10 | 5.1 | 1 | Yes | Utah, United States | United States |
+| GDunstone64 | 6,225,033 | 2022-11-11 12:00:14 | 10 | 2022-11-10 16:13:34 | 1,186.7 | 2 | Yes | California, United States | United States |
+| JGuerra86 | 5,146,682 | 2022-05-18 09:56:30 | 10 | 2022-05-17 14:04:58 | 1,191.5 | 1 | No | Michigan, United States | United States |
+| SSpeariett40 | 5,492,545 | 2022-07-14 08:06:59 | 10 | 2022-07-13 12:24:13 | 1,182.8 | 2 | Yes | Illinois, United States | United States |
+| TButten86 | 5,466,310 | 2022-07-10 08:56:23 | 10 | 2022-07-08 11:39:25 | 2,717.0 | 2 | Yes | Illinois, United States | United States |
+
+![Failures in a row before each successful login](chart_failure_streaks.png)
+

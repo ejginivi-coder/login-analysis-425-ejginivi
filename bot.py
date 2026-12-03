@@ -518,6 +518,88 @@ def part6_travel(logins, employees):
     return lines
 
 
+STREAK_FLAG = 10  # a success right after this many consecutive failures looks like a guessed password
+
+
+def part7_failure_streaks(logins, employees):
+    """Part 7: successful logins that come right after a long run of failures by the same user."""
+    lines = ["## Part 7 — Our own check: success after a long failure streak", ""]
+    # Time order per user (LogEntry is not always chronological); LogEntry breaks ties
+    df = logins.sort_values(["UserName", "Timestamp", "LogEntry"]).reset_index(drop=True)
+    fail = df["LoginSuccess"].eq("Failure")
+    run_id = (~fail).groupby(df["UserName"]).cumsum()          # new run starts after each success
+    streak = fail.groupby([df["UserName"], run_id]).cumsum()   # running count of failures in a row
+    df["FailsBefore"] = streak.groupby(df["UserName"]).shift(1).fillna(0).astype(int)
+
+    succ = df[~fail]  # every success, with the failures-in-a-row immediately before it
+    dist = succ["FailsBefore"].value_counts().sort_index()
+    total_succ = len(succ)
+
+    flagged = succ[succ["FailsBefore"] >= STREAK_FLAG].copy()
+    rows = []
+    for i, r in flagged.iterrows():
+        run = df.loc[i - r["FailsBefore"]: i - 1]  # the failed attempts in the streak
+        rows.append({
+            "UserName": r["UserName"],
+            "SuccessLogEntry": r["LogEntry"],
+            "SuccessTime": r["Timestamp"].strftime("%Y-%m-%d %H:%M:%S"),
+            "FailuresBefore": r["FailsBefore"],
+            "StreakStart": run["Timestamp"].min().strftime("%Y-%m-%d %H:%M:%S"),
+            "StreakMinutes": round((r["Timestamp"] - run["Timestamp"].min()).total_seconds() / 60, 1),
+            "FailureIPs": run["IPAddress"].nunique(),
+            "SuccessIPSeenInStreak": "Yes" if r["IPAddress"] in set(run["IPAddress"]) else "No",
+            "SuccessLocation": f"{r['State']}, {r['Country']}",
+            "FailureCountries": ", ".join(sorted(run["Country"].unique())),
+        })
+    fl = pd.DataFrame(rows).sort_values(["FailuresBefore", "UserName"], ascending=[False, True])
+    fl.to_csv(ROOT / "failure_streaks.csv", index=False)
+
+    upto2 = dist[dist.index <= 2].sum()
+    longest = df.assign(S=streak).groupby("UserName")["S"].max()
+    lines += [
+        f"**What we checked:** for each user, in time order, how many failed attempts came in a row "
+        f"right before every successful login. A success after **{STREAK_FLAG}+ failures in a row** is "
+        "flagged as a possible guessed password.",
+        "",
+        f"**Normal:** of {total_succ:,} successful logins, {upto2 / total_succ * 100:.2f}% came after 0–2 "
+        f"failures in a row. Median longest failure streak per user: {longest.median():.0f}; "
+        f"users whose longest streak is {STREAK_FLAG}+: {(longest >= STREAK_FLAG).sum()} "
+        "(including Admin and EJeanneau51, whose long streaks are covered in Parts 3 and 5).",
+        "",
+        f"**Flagged: {len(fl)} successes by {fl['UserName'].nunique()} users** came right after "
+        f"{STREAK_FLAG}+ failures. Saved to `failure_streaks.csv`.",
+        "",
+        *md_table(fl, floatfmt="{:,.1f}"),
+        "",
+    ]
+
+    chart = "chart_failure_streaks.png"
+    cap = 16
+    d = dist.copy()
+    d.index = [min(k, cap) for k in d.index]
+    d = d.groupby(level=0).sum().reindex(range(cap + 1), fill_value=0)
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    colors = ["#C44E52" if k >= STREAK_FLAG else "#4C72B0" for k in d.index]
+    nz = d > 0  # log scale can't draw zero bars; empty bins are simply left blank
+    ax.bar(d.index[nz], d.values[nz], color=[c for c, keep in zip(colors, nz) if keep])
+    ax.set_yscale("log")
+    ax.set_ylim(0.7, d.max() * 3)
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    for k, v in d.items():
+        if v:
+            ax.text(k, v, f"{v:,}", ha="center", va="bottom", fontsize=7)
+    ax.set_xticks(range(cap + 1), [str(k) if k < cap else f"{cap}+" for k in range(cap + 1)])
+    ax.set_xlabel("Failed attempts in a row immediately before the success")
+    ax.set_ylabel("Successful logins (log scale)")
+    ax.set_title(f"What normal looks like: failures before each successful login\n(red = {STREAK_FLAG}+ failures, flagged)")
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(ROOT / chart, dpi=120)
+    plt.close(fig)
+    lines += [f"![Failures in a row before each successful login]({chart})", ""]
+    return lines
+
+
 def write_facts(sections):
     """Rebuild FACTS.md from scratch. Never hand-edit FACTS.md."""
     header = [
@@ -540,6 +622,7 @@ def main():
         part4_data_integrity(logins, employees),
         part5_holidays(logins, employees),
         part6_travel(logins, employees),
+        part7_failure_streaks(logins, employees),
     ]
     write_facts(sections)
     print(f"Wrote {FACTS.name}")
